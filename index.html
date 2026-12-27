@@ -27,6 +27,7 @@ li{border-bottom:1px solid var(--line);padding:.8rem 0}
 .act input{width:8rem;flex:1}
 .lunas strong{text-decoration:line-through}
 #msg{color:var(--out)}
+.total{font-size:.875rem;font-weight:600;color:var(--in);margin-top:.35rem;overflow-wrap:anywhere}
 #nav[hidden]{display:none}
 #nav button:disabled{opacity:.4;cursor:default}
 :root{--bg:#f4f6f9;--ink:#172033;--mut:#5d6779;--line:#dce1e9;--in:#1d4ed8;--acc:#1d4ed8;--onacc:#fff}
@@ -37,7 +38,7 @@ h1{font-size:1.15rem;font-weight:600}
 .sum{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border:0;background:var(--acc);color:var(--onacc);border-radius:.75rem;padding:1.1rem 1.25rem}
 .sum small{color:inherit}
 .sum>div{min-width:0}
-#segar{flex:none;font-size:.875rem;background:transparent;color:inherit;border-color:currentColor}
+#segar{flex:none;width:2.75rem;height:2.75rem;padding:0;border-radius:50%;font-size:1.5rem;line-height:1;background:transparent;color:inherit;border-color:currentColor}
 #segar:focus-visible{outline-color:currentColor}
 .sum b{color:var(--onacc);font-size:2rem;font-variant-numeric:tabular-nums}
 form{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1rem;gap:.65rem}
@@ -53,7 +54,7 @@ li strong{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhe
 <h1>Catatan Piutang</h1>
 <div class="sum">
 <div><small>Total belum dibayar ke saya</small><b class="in" id="tp"></b></div>
-<button type="button" id="segar">↻</button>
+<button type="button" id="segar" aria-label="Refresh" title="Refresh">↻</button>
 </div>
 <form id="f">
 <input id="nama" placeholder="Nama yang berhutang" autocapitalize="characters" style="text-transform:uppercase" aria-label="Nama yang berhutang" required>
@@ -103,7 +104,10 @@ act.append(i,b,l)}
 const h=el('button','Hapus');
 h.onclick=()=>{if(h.dataset.yakin){data=data.filter(x=>x!==d);save()}else{h.dataset.yakin=1;h.textContent='Yakin hapus?';h.className='out'}};
 act.append(h);
-li.append(top,el('small',info),act);return li}));
+li.append(top,el('small',info),act);
+const sama=orang.filter(x=>kap(x.nama)===kap(d.nama));
+if(sama.length>1){const t=el('div','Total hutang '+kap(d.nama)+': '+rp(sama.reduce((a,x)=>a+sisa(x),0))+' ('+sama.length+' catatan)','total');li.insertBefore(t,act)}
+return li}));
 if(!rows.length)$('list').append(el('li',orang.length?'Tidak ada catatan yang cocok.':'Belum ada catatan. Isi formulir di atas untuk mulai.'))}
 $('f').onsubmit=e=>{e.preventDefault();
 const jml=num($('jml').value),nama=kap($('nama').value.trim());
