@@ -34,8 +34,11 @@ li{border-bottom:1px solid var(--line);padding:.8rem 0}
 :root[data-theme=dark]{--bg:#10141c;--card:#1a202c;--ink:#e8ecf3;--mut:#9aa5b8;--line:#2e374a;--in:#8fb0ff;--acc:#8fb0ff;--onacc:#10141c}
 main{padding:1.25rem 1rem}
 h1{font-size:1.15rem;font-weight:600}
-.sum{display:block;border:0;background:var(--acc);color:var(--onacc);border-radius:.75rem;padding:1.1rem 1.25rem}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border:0;background:var(--acc);color:var(--onacc);border-radius:.75rem;padding:1.1rem 1.25rem}
 .sum small{color:inherit}
+.sum>div{min-width:0}
+#segar{flex:none;font-size:.875rem;background:transparent;color:inherit;border-color:currentColor}
+#segar:focus-visible{outline-color:currentColor}
 .sum b{color:var(--onacc);font-size:2rem;font-variant-numeric:tabular-nums}
 form{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1rem;gap:.65rem}
 input,select,button{border-radius:.5rem}
@@ -50,6 +53,7 @@ li strong{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhe
 <h1>Catatan Piutang</h1>
 <div class="sum">
 <div><small>Total belum dibayar ke saya</small><b class="in" id="tp"></b></div>
+<button type="button" id="segar">↻ Refresh</button>
 </div>
 <form id="f">
 <input id="nama" placeholder="Nama yang berhutang" autocapitalize="characters" style="text-transform:uppercase" aria-label="Nama yang berhutang" required>
@@ -109,6 +113,10 @@ data.unshift({jenis:'p',nama,jml,bayar:0,ket:$('ket').value.trim(),tgl:hariIni()
 $('f').reset();hal=0;save()};
 $('jml').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''};
 $('cari').oninput=$('filter').onchange=()=>{hal=0;render()};
+$('segar').onclick=()=>{
+try{data=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+$('f').reset();$('cari').value='';$('filter').value='aktif';hal=0;render();
+$('msg').textContent='Tampilan sudah diperbarui.'};
 $('prev').onclick=()=>{hal--;render()};
 $('next').onclick=()=>{hal++;render()};
 render();
