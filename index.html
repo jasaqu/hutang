@@ -27,6 +27,8 @@ li{border-bottom:1px solid var(--line);padding:.8rem 0}
 .act input{width:8rem;flex:1}
 .lunas strong{text-decoration:line-through}
 #msg{color:var(--out)}
+#nav[hidden]{display:none}
+#nav button:disabled{opacity:.4;cursor:default}
 :root{--bg:#f4f6f9;--ink:#172033;--mut:#5d6779;--line:#dce1e9;--in:#1d4ed8;--acc:#1d4ed8;--onacc:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141c;--card:#1a202c;--ink:#e8ecf3;--mut:#9aa5b8;--line:#2e374a;--in:#8fb0ff;--acc:#8fb0ff;--onacc:#10141c}}
 :root[data-theme=dark]{--bg:#10141c;--card:#1a202c;--ink:#e8ecf3;--mut:#9aa5b8;--line:#2e374a;--in:#8fb0ff;--acc:#8fb0ff;--onacc:#10141c}
@@ -50,7 +52,7 @@ li strong{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhe
 <div><small>Total belum dibayar ke saya</small><b class="in" id="tp"></b></div>
 </div>
 <form id="f">
-<input id="nama" placeholder="Nama yang berhutang" aria-label="Nama yang berhutang" required>
+<input id="nama" placeholder="Nama yang berhutang" autocapitalize="characters" style="text-transform:uppercase" aria-label="Nama yang berhutang" required>
 <input id="jml" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah" required>
 <input id="ket" placeholder="Keterangan (opsional)" aria-label="Keterangan">
 <button class="pri">Simpan catatan</button>
@@ -59,13 +61,16 @@ li strong{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhe
 <input id="cari" placeholder="Cari nama" aria-label="Cari nama">
 <select id="filter" aria-label="Tampilkan" style="margin-top:.5rem"><option value="aktif">Belum lunas</option><option value="lunas">Lunas</option><option value="semua">Semua</option></select>
 <ul id="list"></ul>
+<div id="nav" class="row" style="align-items:center;margin-bottom:.75rem"><button type="button" id="prev">Sebelumnya</button><small id="info"></small><button type="button" id="next">Next</button></div>
+<button class="pri" id="unduh" hidden>Unduh catatan (CSV)</button>
 </main>
 <script>
 const $=id=>document.getElementById(id),KEY='bukuHutang';
-let data=[];
+let data=[],hal=0;
 try{data=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const num=s=>Number(s.replace(/\D/g,''));
+const kap=s=>s.toUpperCase();
 const sisa=d=>d.jml-d.bayar;
 const tgl=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
 const hariIni=()=>new Date().toLocaleDateString('sv');
@@ -76,9 +81,13 @@ const orang=data.filter(d=>d.jenis!=='h');
 $('tp').textContent=rp(orang.reduce((a,d)=>a+sisa(d),0));
 const q=$('cari').value.toLowerCase(),f=$('filter').value;
 const rows=orang.filter(d=>d.nama.toLowerCase().includes(q)&&(f==='semua'||(f==='lunas')===(sisa(d)<=0)));
-$('list').replaceChildren(...rows.map(d=>{
+const jmlHal=Math.max(1,Math.ceil(rows.length/5));
+hal=Math.min(hal,jmlHal-1);
+$('nav').hidden=rows.length<=5;$('prev').disabled=!hal;$('next').disabled=hal>=jmlHal-1;
+$('info').textContent='Halaman '+(hal+1)+' dari '+jmlHal;
+$('list').replaceChildren(...rows.slice(hal*5,hal*5+5).map(d=>{
 const li=el('li','',sisa(d)<=0?'lunas':''),top=el('div','','row');
-top.append(el('strong',d.nama),el('strong',rp(Math.max(sisa(d),0)),'in'));
+top.append(el('strong',kap(d.nama)),el('strong',rp(Math.max(sisa(d),0)),'in'));
 let info='Berhutang '+tgl(d.tgl)+'. Awal '+rp(d.jml)+', dibayar '+rp(d.bayar)+'.';
 if(d.ket)info+=' '+d.ket+'.';
 const act=el('div','','act');
@@ -93,12 +102,26 @@ act.append(h);
 li.append(top,el('small',info),act);return li}));
 if(!rows.length)$('list').append(el('li',orang.length?'Tidak ada catatan yang cocok.':'Belum ada catatan. Isi formulir di atas untuk mulai.'))}
 $('f').onsubmit=e=>{e.preventDefault();
-const jml=num($('jml').value),nama=$('nama').value.trim();
+const jml=num($('jml').value),nama=kap($('nama').value.trim());
 if(!nama||!jml){$('msg').textContent='Isi nama dan jumlah lebih dari 0.';return}
 $('msg').textContent='';
 data.unshift({jenis:'p',nama,jml,bayar:0,ket:$('ket').value.trim(),tgl:hariIni()});
-$('f').reset();save()};
+$('f').reset();hal=0;save()};
 $('jml').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''};
-$('cari').oninput=$('filter').onchange=render;
+$('cari').oninput=$('filter').onchange=()=>{hal=0;render()};
+$('prev').onclick=()=>{hal--;render()};
+$('next').onclick=()=>{hal++;render()};
 render();
+(async()=>{
+const dl=window.claude&&await window.claude.use('downloads');
+if(!dl)return;
+$('unduh').hidden=false;
+$('unduh').onclick=async()=>{
+const orang=data.filter(d=>d.jenis!=='h');
+if(!orang.length){$('msg').textContent='Belum ada catatan untuk diunduh.';return}
+const cell=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const rows=[['Nama','Tanggal','Jumlah','Dibayar','Sisa','Keterangan'],...orang.map(d=>[kap(d.nama),d.tgl,d.jml,d.bayar,sisa(d),d.ket])];
+try{await dl.save({filename:'catatan-piutang-'+hariIni()+'.csv',data:'\ufeffsep=;\n'+rows.map(r=>r.map(cell).join(';')).join('\n')});$('msg').textContent=''}
+catch(e){$('msg').textContent='Unduhan batal atau gagal. Coba lagi.'}
+}})();
 </script></body></html>
