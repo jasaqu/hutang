@@ -121,7 +121,7 @@ h.onclick=()=>{if(h.dataset.yakin){kirim(db.from('hutang').delete().eq('id',d.id
 act.append(h);
 li.append(top,el('small',info),act);
 const sama=orang.filter(x=>kap(x.nama)===kap(d.nama));
-if(sama.length>1){const t=el('div','Total hutang '+kap(d.nama)+': '+rp(sama.reduce((a,x)=>a+sisa(x),0))+' ('+sama.length+' catatan)','total');li.insertBefore(t,act)}
+if(q){const t=el('div','Total hutang '+kap(d.nama)+': '+rp(sama.reduce((a,x)=>a+sisa(x),0))+' ('+sama.length+' catatan)','total');li.insertBefore(t,act)}
 return li}));
 if(!rows.length)$('list').append(el('li',orang.length?'Tidak ada catatan yang cocok.':'Belum ada catatan. Isi formulir di atas untuk mulai.'))}
 $('f').onsubmit=async e=>{e.preventDefault();
