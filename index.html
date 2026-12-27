@@ -62,7 +62,7 @@ li strong{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhe
 <form id="f">
 <input id="nama" placeholder="Nama yang berhutang" autocapitalize="characters" style="text-transform:uppercase" aria-label="Nama yang berhutang" required>
 <input id="jml" inputmode="numeric" placeholder="Jumlah (Rp)" aria-label="Jumlah" required>
-<input id="ket" placeholder="Keterangan (opsional)" aria-label="Keterangan">
+<input id="ket" placeholder="Keterangan (opsional)" aria-label="Keterangan" autocapitalize="characters" style="text-transform:uppercase">
 <button class="pri">Simpan catatan</button>
 </form>
 <div id="msg" role="status"></div>
@@ -109,7 +109,7 @@ $('list').replaceChildren(...rows.slice(hal*5,hal*5+5).map(d=>{
 const li=el('li','',sisa(d)<=0?'lunas':''),top=el('div','','row');
 top.append(el('strong',kap(d.nama)),el('strong',rp(Math.max(sisa(d),0)),'in'));
 let info='Berhutang '+tgl(d.tgl)+'. Awal '+rp(d.jml)+', dibayar '+rp(d.bayar)+'.';
-if(d.ket)info+=' '+d.ket+'.';
+if(d.ket)info+=' '+kap(d.ket)+'.';info+=' '+d.ket+'.';
 const act=el('div','','act');
 if(sisa(d)>0){
 const i=el('input');i.placeholder='Cicilan (Rp)';i.inputMode='numeric';i.setAttribute('aria-label','Jumlah cicilan');
@@ -129,7 +129,7 @@ const jml=num($('jml').value),nama=kap($('nama').value.trim());
 if(!nama||!jml){$('msg').textContent='Isi nama dan jumlah lebih dari 0.';return}
 $('msg').textContent='';
 const tombol=e.submitter;tombol.disabled=true;
-if(await kirim(db.from('hutang').insert({nama,jml,bayar:0,ket:$('ket').value.trim(),tgl:hariIni()}))){$('f').reset();hal=0;render()}
+if(await kirim(db.from('hutang').insert({nama,jml,bayar:0,ket:kap($('ket').value.trim()),tgl:hariIni()}))){$('f').reset();hal=0;render()}
 tombol.disabled=false};
 $('jml').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''};
 $('cari').oninput=$('filter').onchange=()=>{hal=0;render()};
