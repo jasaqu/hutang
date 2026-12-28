@@ -109,7 +109,7 @@ $('list').replaceChildren(...rows.slice(hal*5,hal*5+5).map(d=>{
 const li=el('li','',sisa(d)<=0?'lunas':''),top=el('div','','row');
 top.append(el('strong',kap(d.nama)),el('strong',rp(Math.max(sisa(d),0)),'in'));
 let info='Berhutang '+tgl(d.tgl)+'. Awal '+rp(d.jml)+', dibayar '+rp(d.bayar)+'.';
-if(d.ket)info+=' '+kap(d.ket)+'.';info+=' '+d.ket+'.';
+if(d.ket)info+=' '+kap(d.ket)+'.';info+=' ';
 const act=el('div','','act');
 if(sisa(d)>0){
 const i=el('input');i.placeholder='Cicilan (Rp)';i.inputMode='numeric';i.setAttribute('aria-label','Jumlah cicilan');
