@@ -112,7 +112,7 @@ let info=''+tgl(d.tgl)+'. BON '+rp(d.jml)+', dibayar '+rp(d.bayar)+'.';
 if(d.ket)info+=' '+kap(d.ket)+'.';info+=' ';
 const act=el('div','','act');
 if(sisa(d)>0){
-const i=el('input');i.placeholder='Cicilan (Rp)';i.inputMode='numeric';i.setAttribute('aria-label','Jumlah cicilan');
+const i=el('input');i.placeholder='Cicilan (Rp)';i.inputMode='numeric';i.oninput=()=>{const n=num(i.value);i.value=n?rp(n):''};i.setAttribute('aria-label','Jumlah cicilan');
 const b=el('button','Bayar');b.onclick=()=>{const n=num(i.value);if(!n)return i.focus();bayar(d,Math.min(d.jml,d.bayar+n))};
 const l=el('button','Lunas');l.onclick=()=>{if(l.dataset.yakin){bayar(d,d.jml)}else{l.dataset.yakin=1;l.textContent='Yakin lunas?';l.className='pri';l.style.width='auto'}};
 act.append(i,b,l)}
@@ -131,7 +131,7 @@ $('msg').textContent='';
 const tombol=e.submitter;tombol.disabled=true;
 if(await kirim(db.from('hutang').insert({nama,jml,bayar:0,ket:kap($('ket').value.trim()),tgl:hariIni()}))){$('f').reset();hal=0;render()}
 tombol.disabled=false};
-$('jml').oninput=e=>{const n=num(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):''};
+$('jml').oninput=e=>{const n=num(e.target.value);e.target.value=n?rp(n):''};
 $('cari').oninput=$('filter').onchange=()=>{hal=0;render()};
 $('segar').onclick=async()=>{
 if(!await muat())return;
